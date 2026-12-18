@@ -133,7 +133,7 @@ class UGrid(Grid):
         These variables are used to define the grid and thus should be
         kept when subsetting the dataset
         """
-        mesh = ds.cf["mesh_topology"]
+        mesh = ds.cf["mesh_topology"]  # type: ignore[index]
         vars = {mesh.name}
         for var_name in ALL_MESH_VARS:
             if var_name in mesh.attrs:
@@ -153,7 +153,7 @@ class UGrid(Grid):
 
         Then all grid_vars are excluded as well.
         """
-        mesh = ds.cf["mesh_topology"]
+        mesh = ds.cf["mesh_topology"]  # type: ignore[index]
 
         # Use the coordinates as the source of truth, the face and node
         # dimensions are the same as the coordinates and any data variables
@@ -177,7 +177,7 @@ class UGrid(Grid):
         # the polygon. To do this, we first find all nodes that are inside the polygon and then
         # find all elements that are connected to those nodes.
         try:
-            mesh = ds.cf["mesh_topology"]
+            mesh = ds.cf["mesh_topology"]  # type: ignore[index]
         except KeyError as err:
             raise ValueError("Dataset has no mesh topology variable") from err
         has_face_face_connectivity = "face_face_connectivity" in mesh.attrs
@@ -409,9 +409,11 @@ def assign_ugrid_topology(
     mesh.start_index = start_index
 
     if mesh.face_node_connectivity is None:
-        raise ValueError(
-            "face_node_connectivity is a required parameter if it is not in the mesh_topology variable"  # noqa: E501
+        msg = (
+            "face_node_connectivity is a required parameter if it is not in "
+            "the mesh_topology variable"
         )
+        raise ValueError(msg)
     if mesh.face_coordinates is None:
         try:
             _face_coordinates = ds[mesh.face_node_connectivity].cf.coordinates
@@ -431,9 +433,11 @@ def assign_ugrid_topology(
             node_lat = [c for c in coords["latitude"] if c not in filter][0]
             mesh.node_coordinates = f"{node_lon} {node_lat}"
         except AttributeError:
-            raise ValueError(
-                "The dataset does not have cf_compliant node coordinates longitude and latitude coordinates"  # noqa: E501
+            msg = (
+                "The dataset does not have cf_compliant node coordinates longitude and "
+                "latitude coordinates"
             )
+            raise ValueError(msg)
 
     if mesh.edge_coordinates is None:
         try:
