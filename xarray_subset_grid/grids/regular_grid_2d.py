@@ -66,8 +66,8 @@ class RegularGrid2d(Grid):
         These variables are used to define the grid and thus should be
         kept when subsetting the dataset
         """
-        lat = ds.cf.coordinates["latitude"][0]
-        lon = ds.cf.coordinates["longitude"][0]
+        lat = str(ds.cf.coordinates["latitude"][0])
+        lon = str(ds.cf.coordinates["longitude"][0])
         return {lat, lon}
 
     def data_vars(self, ds: xr.Dataset) -> set[Hashable]:
@@ -94,8 +94,8 @@ class RegularGrid2d(Grid):
         polygon: list[tuple[float, float]] | np.ndarray,
         name: str | None = None,
     ) -> Selector:
-        lat = ds.cf["latitude"]
-        lon = ds.cf["longitude"]
+        lat = ds.cf["latitude"]  # type: ignore[index]
+        lon = ds.cf["longitude"]  # type: ignore[index]
         subset_mask = compute_2d_subset_mask(lat=lat, lon=lon, polygon=polygon)
 
         return RegularGrid2dSelector(
