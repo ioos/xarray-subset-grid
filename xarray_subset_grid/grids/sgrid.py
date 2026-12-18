@@ -77,7 +77,7 @@ class SGrid(Grid):
         These variables are used to define the grid and thus should be
         kept when subsetting the dataset
         """
-        grid_topology_key = ds.cf.cf_roles["grid_topology"][0]
+        grid_topology_key = str(ds.cf.cf_roles["grid_topology"][0])
         grid_topology = ds[grid_topology_key]
         grid_coords = [grid_topology_key]
         for _dims, coords in _get_sgrid_dim_coord_names(grid_topology):
@@ -103,7 +103,7 @@ class SGrid(Grid):
         polygon: list[tuple[float, float]] | np.ndarray,
         name: str | None = None,
     ) -> Selector:
-        grid_topology_key = ds.cf.cf_roles["grid_topology"][0]
+        grid_topology_key = str(ds.cf.cf_roles["grid_topology"][0])
         grid_topology = ds[grid_topology_key]
         subset_masks: list[tuple[list[Hashable], xr.DataArray]] = []
 
