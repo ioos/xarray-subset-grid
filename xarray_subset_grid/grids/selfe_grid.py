@@ -30,9 +30,9 @@ class SELFEGrid(UGrid):
         positive_direction = self.vertical_positive_direction(ds)
 
         if positive_direction == "up":
-            index = ds.cf["sigma"].argmin().values
+            index = ds.cf["sigma"].argmin().values  # type: ignore[index]
         else:
-            index = ds.cf["sigma"].argmax().values
+            index = ds.cf["sigma"].argmax().values  # type: ignore[index]
 
         return ds.isel(sigma=index, nv=index)
 
@@ -43,9 +43,9 @@ class SELFEGrid(UGrid):
         positive_direction = self.vertical_positive_direction(ds)
 
         if positive_direction == "up":
-            index = ds.cf["sigma"].argmax().values
+            index = ds.cf["sigma"].argmax().values  # type: ignore[index]
         else:
-            index = ds.cf["sigma"].argmin().values
+            index = ds.cf["sigma"].argmin().values  # type: ignore[index]
 
         return ds.isel(sigma=index, nv=index)
 
@@ -62,7 +62,8 @@ class SELFEGrid(UGrid):
         if not self.has_vertical_levels(ds):
             return ds
 
-        index = int(np.absolute(ds.cf["sigma"] - level).argmin().values)
+        sigma = ds.cf["sigma"]  # type: ignore[index]
+        index = int(np.absolute(sigma - level).argmin().values)
         return ds.isel(sigma=index, nv=index)
 
     def subset_vertical_levels(
@@ -83,5 +84,6 @@ class SELFEGrid(UGrid):
         if levels[0] >= levels[1]:
             raise ValueError("The minimum level must be smaller than the maximum level")
 
-        indexes = [int(np.absolute(ds.cf["sigma"] - level).argmin().values) for level in levels]
+        sigma = ds.cf["sigma"]  # type: ignore[index]
+        indexes = [int(np.absolute(sigma - level).argmin().values) for level in levels]
         return ds.isel(sigma=slice(indexes[0], indexes[1]), nv=slice(indexes[0], indexes[1]))

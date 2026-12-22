@@ -13,15 +13,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        environment: [ test311, test312, test313, test314 ]
+        environment: [ test311, test312, test313, test314, test315 ]
         os: [ ubuntu-latest ]
         include:
           - os: windows-latest
-            environment: test314
+            environment: test315
           - os: macos-latest
-            environment: test314
+            environment: test315
           - os: macos-15-intel
-            environment: test314
+            environment: test315
       fail-fast: false
     permissions:
       actions: none
@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup pixi
-        uses: prefix-dev/setup-pixi@f00437f565399d418b0acc85936d12c1fb668347  # v0.10.1
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e  # v0.11.3
 
       - name: Tests
         run: >

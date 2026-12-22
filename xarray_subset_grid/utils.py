@@ -1,6 +1,8 @@
 from datetime import datetime
 
 import cf_xarray  # noqa
+
+# See https://github.com/Unidata/cftime/issues/349
 import cftime
 import numpy as np
 import xarray as xr

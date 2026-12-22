@@ -21,16 +21,18 @@ test311 = [ "dev", "py311" ]  # implicit: test311 = ["dev", "py311", "default"]
 test312 = [ "dev", "py312" ]
 test313 = [ "dev", "py313" ]
 test314 = [ "dev", "py314" ]
+test315 = [ "dev", "py315" ]
 testcov = [ "dev", "py314" ]
 
 [tasks]
 
 [feature.dev.tasks]
 lint = "ruff check tests xarray_subset_grid"
-pre_commit = "pre-commit run --all-files"
+pre_commit = "prek run --all-files"
 test = { cmd = ["pytest", "tests/"] }
 test_all = { cmd = "pytest --online tests/" }
 test_cov = { cmd = "pytest --cov=xarray_subset_grid tests" }
+mypy = { cmd = "mypy xarray_subset_grid" }
 
 [feature.py311.dependencies]
 python = "~=3.11"
@@ -43,3 +45,6 @@ python = "~=3.13"
 
 [feature.py314.dependencies]
 python = "~=3.14"
+
+[feature.py315.dependencies]
+python = "~=3.15"
