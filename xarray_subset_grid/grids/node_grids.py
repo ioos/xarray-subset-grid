@@ -16,6 +16,7 @@ from xarray_subset_grid.selector import Selector
 from xarray_subset_grid.utils import (
     normalize_bbox_x_coords,
     normalize_polygon_x_coords,
+    compute_2d_subset_mask
 )
 
 
@@ -76,6 +77,43 @@ class JustNodesPolygonSelector(JustNodesBBoxSelector):
         )
         super().__init__(name=name, bbox=bbox)
 
+class QuadGridSelector(Selector):
+    polygon: list[tuple[float, float]] | np.ndarray
+
+    _subset_mask: [xr.DataArray]
+
+    def __init__(
+        self,
+        name: str,
+        polygon: list[tuple[float, float]] | np.ndarray,
+        subset_mask: xr.DataArray,
+    ):
+        super().__init__()
+        self.name = name
+        self.polygon = polygon
+        self._subset_mask = subset_mask
+
+    def select(self, ds: xr.Dataset) -> xr.Dataset:
+        ds_out = []
+        for mask in self._subset_masks:
+            # First, we need to add the mask as a variable in the dataset
+            # so that we can use it to mask and drop via xr.where, which requires that
+            # the mask and data have the same shape and both are DataArrays with matching
+            # dimensions
+            ds_subset = ds.assign(subset_mask=mask[1])
+
+            # Now we can use the mask to subset the data
+            ds_subset = ds_subset[mask[0]].where(ds_subset.subset_mask, drop=True).drop_encoding()
+
+            # Add the subsetted dataset to the list for merging
+            ds_out.append(ds_subset)
+
+        # Merge the subsetted datasets
+        ds_out = xr.merge(ds_out)
+
+        ds_out = ds_out.assign({self._grid_topology_key: self._grid_topology})
+        return ds_out
+
 
 class JustNodesGrid(Grid):
     """Grid implementation for regular lat/long grids."""
@@ -118,6 +156,77 @@ class JustNodesGrid(Grid):
             and "longitude" in var.cf.coordinates
         }
         return data_vars
+
+    def compute_polygon_subset_selector(
+        self,
+        ds: xr.Dataset,
+        polygon: list[tuple[float, float]] | np.ndarray,
+        name: str | None = None,
+    ) -> Selector:
+        grid_topology_key = ds.cf.cf_roles["grid_topology"][0]
+        grid_topology = ds[grid_topology_key]
+        subset_masks: list[tuple[list[str], xr.DataArray]] = []
+        node_info = _get_location_info_from_topology(grid_topology, "node")
+        node_dims = node_info["dims"]
+        node_coords = node_info["coords"]
+
+        unique_dims = set(node_dims)
+        node_vars = [k for k in ds.variables if unique_dims.issubset(set(ds[k].dims))]
+
+        for c in node_coords:
+            if "lon" in ds[c].standard_name.lower():
+                node_lon = ds[c]
+            elif "lat" in ds[c].standard_name.lower():
+                node_lat = ds[c]
+
+        node_mask = compute_2d_subset_mask(lat=node_lat, lon=node_lon, polygon=polygon)
+        msk = np.where(node_mask)
+        index_bounding_box = np.array(
+            [[msk[0].min(), msk[0].max() + 1], [msk[1].min(), msk[1].max() + 1]]
+        )
+        # quick and dirty add a 1 node pad around the psi mask.
+        # This is to ensure the entire polygon is covered.
+        index_bounding_box[0, 0] = max(0, index_bounding_box[0, 0] - 1)
+        index_bounding_box[0, 1] = min(node_lon.shape[0], index_bounding_box[0, 1] + 1)
+        index_bounding_box[1, 0] = max(0, index_bounding_box[1, 0] - 1)
+        index_bounding_box[1, 1] = min(node_lon.shape[1], index_bounding_box[1, 1] + 1)
+        node_mask[
+            index_bounding_box[0][0] : index_bounding_box[0][1],
+            index_bounding_box[1][0] : index_bounding_box[1][1],
+        ] = True
+
+        subset_masks.append((node_vars, node_mask))
+
+        for s in ("face", "edge1", "edge2"):
+            info = _get_location_info_from_topology(grid_topology, s)
+            dims = info["dims"]
+            coords = info["coords"]
+            _unique_dims = set(dims)
+            vars = [k for k in ds.variables if _unique_dims.issubset(set(ds[k].dims))]
+
+            for c in coords:
+                if "lon" in ds[c].standard_name.lower():
+                    lon = ds[c]
+            padding = info["padding"]
+            arranged_padding: list[int | str] = []
+            arranged_padding = [padding[d] for d in lon.dims]
+            arranged_padding = [0 if p == "none" or p == "low" else 1 for p in arranged_padding]
+            mask = np.zeros(lon.shape, dtype=bool)
+            mask[
+                index_bounding_box[0][0] : index_bounding_box[0][1] + arranged_padding[0],
+                index_bounding_box[1][0] : index_bounding_box[1][1] + arranged_padding[1],
+            ] = True
+            xr_mask = xr.DataArray(mask, dims=lon.dims)
+            subset_masks.append((vars, xr_mask))
+
+        return QuadGridSelector(
+            name=name or "selector",
+            polygon=polygon,
+            grid_topology_key=grid_topology_key,
+            grid_topology=grid_topology,
+            subset_masks=subset_masks,
+        )
+
 
     def compute_polygon_subset_selector(
         self,
