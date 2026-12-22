@@ -2,10 +2,10 @@
 name = "xarray_subset_grid"
 channels = [ "conda-forge" ]
 platforms = [
-    "linux-64",
-    { platform = "osx-64", macos="15.0" },
-    { platform = "osx-arm64", macos="15.0" },
-    "win-64",
+    { subdir = "linux-64"},
+    { subdir = "osx-64", macos="15.0" },
+    { subdir = "osx-arm64", macos="15.0" },
+    { subdir = "win-64"},
 ]
 
 [pypi-dependencies]
@@ -21,6 +21,7 @@ test311 = [ "dev", "py311" ]  # implicit: test311 = ["dev", "py311", "default"]
 test312 = [ "dev", "py312" ]
 test313 = [ "dev", "py313" ]
 test314 = [ "dev", "py314" ]
+test315 = [ "dev", "py315" ]
 testcov = [ "dev", "py314" ]
 
 [tasks]
@@ -44,3 +45,6 @@ python = "~=3.13"
 
 [feature.py314.dependencies]
 python = "~=3.14"
+
+[feature.py315.dependencies]
+python = "~=3.15"

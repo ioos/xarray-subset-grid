@@ -95,3 +95,6 @@ lint.extend-safe-fixes = [
 [tool.pyright]
 venvPath = "."
 venv = "venv"
+
+[tool.mypy]
+warn_unused_ignores = true
