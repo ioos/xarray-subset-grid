@@ -13,15 +13,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        environment: [ test311, test312, test313, test314 ]
+        environment: [ test311, test312, test313, test314, test315 ]
         os: [ ubuntu-latest ]
         include:
           - os: windows-latest
-            environment: test314
+            environment: test315
           - os: macos-latest
-            environment: test314
+            environment: test315
           - os: macos-15-intel
-            environment: test314
+            environment: test315
       fail-fast: false
     permissions:
       actions: none

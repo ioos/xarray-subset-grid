@@ -62,8 +62,9 @@ class RegularGridBBoxSelector(Selector):
         """
         Perform the selection on the dataset.
         """
-        lat = ds[ds.cf.coordinates.get("latitude")[0]]
-        lon = ds[ds.cf.coordinates.get("longitude")[0]]
+        lat_key = ds.cf.coordinates.get("latitude")[0]  # type: ignore[index]
+        lon_key = ds.cf.coordinates.get("longitude")[0]  # type: ignore[index]
+        lat, lon = ds[lat_key], ds[lon_key]
         if np.all(np.diff(lat) < 0):
             # swap the slice if the latitudes are descending
             self._latitude_selection = slice(
@@ -110,17 +111,17 @@ class RegularGrid(Grid):
             return False
 
         # choose first one -- valid assumption??
-        lat = lat[0]
-        lon = lon[0]
+        lat_key = lat[0]
+        lon_key = lon[0]
         # Make sure the coordinates are 1D and match
-        if not (1 == ds[lat].ndim == ds[lon].ndim):
+        if not (1 == ds[lat_key].ndim == ds[lon_key].ndim):
             return False
 
         # make sure that at least one variable is using both the
         #   latitude and longitude dimensions
         #   (ugrids have both coordinates, but not both dimensions)
         for var_name, var in ds.data_vars.items():
-            if (lon in var.dims) and (lat in var.dims):
+            if (lon_key in var.dims) and (lat_key in var.dims):
                 return True
         return False
 
@@ -135,8 +136,8 @@ class RegularGrid(Grid):
         These variables are used to define the grid and thus should be
         kept when subsetting the dataset
         """
-        lat = ds.cf.coordinates["latitude"][0]
-        lon = ds.cf.coordinates["longitude"][0]
+        lat = str(ds.cf.coordinates["latitude"][0])
+        lon = str(ds.cf.coordinates["longitude"][0])
         return {lat, lon}
 
     def data_vars(self, ds: xr.Dataset) -> set[Hashable]:
@@ -165,7 +166,7 @@ class RegularGrid(Grid):
     ) -> Selector:
 
         polygon = np.asarray(polygon)
-        lon = ds.cf["longitude"].data
+        lon = ds.cf["longitude"].data  # type: ignore[index]
 
         polygon = normalize_polygon_x_coords(lon, polygon)
 
@@ -178,6 +179,7 @@ class RegularGrid(Grid):
         bbox: tuple[float, float, float, float],
         name: str | None = None,
     ) -> Selector:
-        bbox = normalize_bbox_x_coords(ds.cf["longitude"].values, bbox)
+        longitude = ds.cf["longitude"].values  # type: ignore[index]
+        bbox = normalize_bbox_x_coords(longitude, bbox)
         selector = RegularGridBBoxSelector(bbox)
         return selector

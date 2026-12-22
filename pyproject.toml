@@ -64,11 +64,18 @@ packages = [ "xarray_subset_grid" ]
 [tool.setuptools_scm]
 write_to = "xarray_subset_grid/_version.py"
 
+[tool.mypy]
+exclude = "docs|profiling/"
+files = "xarray_subset_grid/"
+show_error_codes = true
+warn_unused_ignores = true
+# warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
 [tool.ruff]
 target-version = "py310"
 # Use a longer line length.
 line-length = 100
-
 builtins = [ "ellipsis" ]
 extend-exclude = [ "docs", "xarray_subset_grid/_version.py" ]
 # Prefer single quotes over double quotes.
@@ -95,6 +102,3 @@ lint.extend-safe-fixes = [
 [tool.pyright]
 venvPath = "."
 venv = "venv"
-
-[tool.mypy]
-warn_unused_ignores = true
