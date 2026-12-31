@@ -87,7 +87,7 @@ class GridDatasetAccessor:
         return set()
 
     @property
-    def coords(self) -> set[str] | "DatasetCoordinates":
+    def coords(self) -> "set[str] | DatasetCoordinates":
         if self._ds:
             return self._ds.coords
         return set()
