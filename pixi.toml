@@ -35,16 +35,16 @@ test_cov = { cmd = "pytest --cov=xarray_subset_grid tests" }
 mypy = { cmd = "mypy xarray_subset_grid" }
 
 [feature.py311.dependencies]
-python = "~=3.11"
+python = "3.11.*"
 
 [feature.py312.dependencies]
-python = "~=3.12"
+python = "3.12.*"
 
 [feature.py313.dependencies]
-python = "~=3.13"
+python = "3.13.*"
 
 [feature.py314.dependencies]
-python = "~=3.14"
+python = "3.14.*"
 
 [feature.py315.dependencies]
-python = "~=3.15"
+python = "3.15.*"
