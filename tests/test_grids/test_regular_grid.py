@@ -245,6 +245,19 @@ def test_decreasing_coords():
     assert subset.sizes["lon"] > 0
 
 
+@pytest.mark.parametrize(
+    "depths, expected",
+    [([0, 10, 20, 30], [10, 20]), ([30, 20, 10, 0], [20, 10]), ([15], [15])],
+)
+def test_subset_vertical_levels_preserves_depth_order(depths, expected):
+    ds = create_synthetic_rectangular_grid_dataset().expand_dims(depth=depths)
+    ds.depth.attrs = {"positive": "down", "units": "m"}
+
+    subset = ds.xsg.subset_vertical_levels((10, 20))
+
+    xr.testing.assert_identical(subset, ds.sel(depth=expected))
+
+
 def test_subset_polygon():
     """
     Not a complete test by any means, but the basics are there.
