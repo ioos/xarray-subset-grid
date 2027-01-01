@@ -19,6 +19,17 @@ test_dir = Path(__file__).parent.parent / "example_data"
 sample_sgrid_file = test_dir / "arakawa_c_test_grid.nc"
 
 
+def test_subset_bbox_preserves_vertical_variables():
+    with xr.open_dataset(test_dir / "roms_vertical.nc") as ds:
+        subset = ds.xsg.subset_bbox((1.6, 1.6, 2.4, 2.4))
+
+        assert subset["temp"].shape == (2, 4, 4)
+        vertical = {"Cs_r", "Cs_w"}
+        assert vertical <= set(subset.data_vars)
+        for name in vertical:
+            xr.testing.assert_identical(subset[name], ds[name])
+
+
 def test_grid_topology_location_parse():
     ds = xr.open_dataset(sample_sgrid_file, decode_times=False)
     node_info = _get_location_info_from_topology(ds["grid"], "node")
