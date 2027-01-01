@@ -129,7 +129,13 @@ class Grid(ABC):
             raise ValueError("The minimum level must be smaller than the maximum level")
 
         vertical_coords = ds.cf.coordinates["vertical"]
-        selection = {coord: slice(levels[0], levels[1]) for coord in vertical_coords}
+        selection = {}
+        for coord in vertical_coords:
+            start, stop = levels
+            # Label slices must follow index order, regardless of the CF positive direction.
+            if ds.sizes.get(coord, 0) > 1 and ds.get_index(coord).is_monotonic_decreasing:
+                start, stop = stop, start
+            selection[coord] = slice(start, stop)
         return ds.sel(selection, method=method)
 
     @abstractmethod
